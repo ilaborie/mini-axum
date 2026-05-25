@@ -5,7 +5,7 @@ use http::request::Parts;
 
 use crate::prelude::*;
 
-pub trait FromRequest<S>: Sized {
+pub trait FromRequest<S, M = specialization::ViaRequest>: Sized {
     type Rejection: IntoResponse;
 
     fn from_request(
@@ -35,7 +35,7 @@ where
     }
 }
 
-impl<E, S> FromRequest<S> for E
+impl<E, S> FromRequest<S, specialization::ViaParts> for E
 where
     E: FromParts<S>,
     S: Send + Sync,
@@ -48,4 +48,8 @@ where
     }
 }
 
-// TODO 4. Specialization for state extractor
+// Specialization for state extractor
+pub(crate) mod specialization {
+    pub enum ViaRequest {}
+    pub enum ViaParts {}
+}

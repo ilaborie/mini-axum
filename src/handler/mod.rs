@@ -33,13 +33,13 @@ where
 macro_rules! impl_handler {
     ($($t:ident),* ) => {
          #[allow(non_snake_case, unused_mut)]
-        impl<F, $($t,)* Last, S, Fut, R> Handler<($($t,)* Last,), S> for F
+         impl<F, $($t,)* Last, S, Fut, R, M> Handler<($($t,)* Last, M), S> for F
         where
             F: FnOnce($($t,)* Last) -> Fut + Clone + Send + Sync + 'static,
             $(
                 $t: FromParts<S> + Send,
             )*
-            Last: FromRequest<S> + Send,
+            Last: FromRequest<S, M> + Send,
             Fut: Future<Output = R> + Send,
             R: IntoResponse,
             S: Send + Clone,
