@@ -18,8 +18,8 @@ async fn main() -> Result<(), BoxedError> {
         .route("/mood", get_mood)
         // 1. JSON extractor
         .route("/hat", fill_the_hat)
-        // TODO 2. multiple extractors
-        // .route("/hats/{id}", fill_one_hat)
+        // 2. multiple extractors
+        .route("/hats/{id}", fill_one_hat)
         // TODO 3. Response
         // TODO 4. State extractor
         // .route("/hats/{id}/rabbit", pull_rabbit)
@@ -48,7 +48,6 @@ async fn fill_the_hat(Json(payload): Json<serde_json::Value>) -> Resp {
     Resp::new(format!("{hat:#?}"))
 }
 
-// TODO 2
 async fn fill_one_hat(Path(id): Path<usize>, Json(payload): Json<serde_json::Value>) -> Resp {
     let hat = HatRack::fill(id, payload);
     Resp::new(format!("{hat:#?}"))

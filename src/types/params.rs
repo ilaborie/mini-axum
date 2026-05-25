@@ -1,5 +1,7 @@
 use std::str::FromStr;
 
+use http::request::Parts;
+
 use crate::prelude::*;
 
 /// Route parameters captured by `matchit` (e.g. `/users/{id}` → `id=42`).
@@ -20,31 +22,29 @@ impl<'k, 'v> FromIterator<(&'k str, &'v str)> for PathParams {
 #[derive(Debug, Clone)]
 pub struct Path<T>(pub T);
 
-// TODO 1
-// impl<T> FromRequest for Path<T>
-// where
-//     T: FromStr,
-//     <T as FromStr>::Err: std::error::Error + 'static,
-// {
-//     type Rejection = PathExtractionError;
+impl<T> FromParts for Path<T>
+where
+    T: FromStr,
+    <T as FromStr>::Err: std::error::Error + 'static,
+{
+    type Rejection = PathExtractionError;
 
-//     async fn from_request(req: Req) -> Result<Self, Self::Rejection> {
-//         let (parts, _) = req.into_parts();
-//         let params = parts
-//             .extensions
-//             .get::<PathParams>()
-//             .ok_or(PathExtractionError::NoExtraction)?;
+    async fn from_parts(parts: &mut Parts) -> Result<Self, Self::Rejection> {
+        let params = parts
+            .extensions
+            .get::<PathParams>()
+            .ok_or(PathExtractionError::NoExtraction)?;
 
-//         let (_key, value) = params
-//             .first()
-//             .ok_or(PathExtractionError::MissingParam { index: 0 })?;
+        let (_key, value) = params
+            .first()
+            .ok_or(PathExtractionError::MissingParam { index: 0 })?;
 
-//         let result =
-//             T::from_str(value).map_err(|err| PathExtractionError::FromStr(Box::new(err)))?;
+        let result =
+            T::from_str(value).map_err(|err| PathExtractionError::FromStr(Box::new(err)))?;
 
-//         Ok(Self(result))
-//     }
-// }
+        Ok(Self(result))
+    }
+}
 
 #[derive(Debug, derive_more::Error, derive_more::Display)]
 pub enum PathExtractionError {
