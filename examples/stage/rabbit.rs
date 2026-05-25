@@ -16,7 +16,6 @@ pub enum RabbitError {
     FactorialOverflow,
 }
 
-// TODO 3
 impl IntoResponse for RabbitError {
     fn into_response(self) -> Resp {
         let mut result = Resp::from_rejection(self);

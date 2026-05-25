@@ -20,9 +20,9 @@ async fn main() -> Result<(), BoxedError> {
         .route("/hat", fill_the_hat)
         // 2. multiple extractors
         .route("/hats/{id}", fill_one_hat)
-        // 3. Response
+        // TODO 3. Response
         // TODO 4. State extractor
-        // .route("/hats/{id}/rabbit", pull_rabbit)
+        .route("/hats/{id}/rabbit", pull_rabbit)
         .with_state(Stage::new());
 
     mini_axum::serve("localhost:3000", router).await?;
@@ -56,7 +56,6 @@ async fn fill_one_hat(
     format!("{hat:#?}")
 }
 
-// TODO 4
-// async fn pull_rabbit(State(state): State<Stage>, Path(id): Path<usize>) -> impl IntoResponse {
-//     state.rabbit_pool.pull(id).map(Json)
-// }
+async fn pull_rabbit(State(state): State<Stage>, Path(id): Path<usize>) -> impl IntoResponse {
+    state.rabbit_pool.pull(id).map(Json)
+}

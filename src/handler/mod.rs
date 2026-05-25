@@ -32,30 +32,30 @@ where
 
 macro_rules! impl_handler {
     ($($t:ident),* ) => {
-        #[allow(non_snake_case, unused_mut )]
+         #[allow(non_snake_case, unused_mut)]
         impl<F, $($t,)* Last, S, Fut, R> Handler<($($t,)* Last,), S> for F
         where
             F: FnOnce($($t,)* Last) -> Fut + Clone + Send + Sync + 'static,
             $(
-                $t: FromParts + Send,
+                $t: FromParts<S> + Send,
             )*
-            Last: FromRequest + Send,
+            Last: FromRequest<S> + Send,
             Fut: Future<Output = R> + Send,
             R: IntoResponse,
             S: Send + Clone,
         {
-            async fn call(self, req: Req, _state: S) -> Resp {
+            async fn call(self, req: Req, state: S) -> Resp {
                 let (mut parts, body) = req.into_parts();
 
                 $(
-                    let $t = match $t::from_parts(&mut parts).await {
+                    let $t = match $t::from_parts(&state, &mut parts).await {
                         Ok(value) => value,
                         Err(err) => return err.into_response(),
                     };
                 )*
 
                 let req = Req::from_parts(parts, body);
-                let last = match Last::from_request(req).await {
+                let last = match Last::from_request(&state, req).await {
                     Ok(value) => value,
                     Err(err) => return err.into_response(),
                 };

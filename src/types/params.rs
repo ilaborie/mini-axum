@@ -1,3 +1,4 @@
+use std::marker::Sync;
 use std::str::FromStr;
 
 use http::StatusCode;
@@ -23,14 +24,15 @@ impl<'k, 'v> FromIterator<(&'k str, &'v str)> for PathParams {
 #[derive(Debug, Clone)]
 pub struct Path<T>(pub T);
 
-impl<T> FromParts for Path<T>
+impl<T, S> FromParts<S> for Path<T>
 where
     T: FromStr,
     <T as FromStr>::Err: std::error::Error + 'static,
+    S: Send + Sync,
 {
     type Rejection = PathExtractionError;
 
-    async fn from_parts(parts: &mut Parts) -> Result<Self, Self::Rejection> {
+    async fn from_parts(_state: &S, parts: &mut Parts) -> Result<Self, Self::Rejection> {
         let params = parts
             .extensions
             .get::<PathParams>()
