@@ -17,28 +17,31 @@ pub trait Handler<T, S>: Clone + Send + Sync + 'static {
 }
 
 // Blanket implementation for function without parameters
-impl<F, S, Fut> Handler<(), S> for F
+impl<F, S, Fut, R> Handler<(), S> for F
 where
     F: FnOnce() -> Fut + Clone + Send + Sync + 'static,
-    Fut: Future<Output = Resp> + Send,
+    Fut: Future<Output = R> + Send,
+    R: IntoResponse,
     S: Send + Clone,
 {
     async fn call(self, _req: Req, _state: S) -> Resp {
-        self().await
+        let result = self().await;
+        result.into_response()
     }
 }
 
 macro_rules! impl_handler {
     ($($t:ident),* ) => {
         #[allow(non_snake_case, unused_mut )]
-        impl<F, $($t,)* Last, S, Fut> Handler<($($t,)* Last,), S> for F
+        impl<F, $($t,)* Last, S, Fut, R> Handler<($($t,)* Last,), S> for F
         where
             F: FnOnce($($t,)* Last) -> Fut + Clone + Send + Sync + 'static,
             $(
                 $t: FromParts + Send,
             )*
             Last: FromRequest + Send,
-            Fut: Future<Output = Resp> + Send,
+            Fut: Future<Output = R> + Send,
+            R: IntoResponse,
             S: Send + Clone,
         {
             async fn call(self, req: Req, _state: S) -> Resp {
@@ -47,17 +50,18 @@ macro_rules! impl_handler {
                 $(
                     let $t = match $t::from_parts(&mut parts).await {
                         Ok(value) => value,
-                        Err(err) => return Resp::from_rejection(err),
+                        Err(err) => return err.into_response(),
                     };
                 )*
 
                 let req = Req::from_parts(parts, body);
                 let last = match Last::from_request(req).await {
                     Ok(value) => value,
-                    Err(err) => return Resp::from_rejection(err),
+                    Err(err) => return err.into_response(),
                 };
 
-                self($($t,)* last).await
+                let result = self($($t,)* last).await;
+                result.into_response()
             }
         }
     };

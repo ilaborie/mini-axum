@@ -20,19 +20,19 @@ where
     }
 }
 
-// TODO 3 impl IntoResponse
-// impl<T> IntoResponse for Json<T>
-// where
-//     T: Serialize,
-// {
-//     fn into_response(self) -> Resp {
-//         let json = match serde_json::to_string(&self.0) {
-//             Ok(s) => s,
-//             Err(error) => return Resp::from_rejection(error),
-//         };
+impl<T> IntoResponse for Json<T>
+where
+    T: Serialize,
+{
+    fn into_response(self) -> Resp {
+        let mut result = match serde_json::to_string(&self.0) {
+            Ok(json) => json.into_response(),
+            Err(err) => {
+                return Resp::from_rejection(err);
+            }
+        };
+        result.set_content_type(APPLICATION_JSON);
 
-//         let mut result = Resp::new(json);
-//         result.set_content_type(APPLICATION_JSON);
-//         result
-//     }
-// }
+        result
+    }
+}

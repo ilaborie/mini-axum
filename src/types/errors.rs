@@ -13,9 +13,8 @@ where
     }
 }
 
-// TODO 3
-// impl IntoResponse for BoxedError {
-//     fn into_response(self) -> Resp {
-//         Resp::from_rejection(self)
-//     }
-// }
+impl IntoResponse for BoxedError {
+    fn into_response(self) -> Resp {
+        Resp::from_rejection(self)
+    }
+}

@@ -1,5 +1,4 @@
 use std::convert::Infallible;
-use std::fmt::Debug;
 
 use http::Method;
 use http::request::Parts;
@@ -7,13 +6,13 @@ use http::request::Parts;
 use crate::prelude::*;
 
 pub trait FromRequest: Sized {
-    type Rejection: Debug;
+    type Rejection: IntoResponse;
 
     fn from_request(req: Req) -> impl Future<Output = Result<Self, Self::Rejection>> + Send;
 }
 
 pub trait FromParts: Sized {
-    type Rejection: Debug;
+    type Rejection: IntoResponse;
 
     fn from_parts(parts: &mut Parts) -> impl Future<Output = Result<Self, Self::Rejection>> + Send;
 }

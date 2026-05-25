@@ -17,13 +17,13 @@ pub enum RabbitError {
 }
 
 // TODO 3
-// impl IntoResponse for RabbitError {
-//     fn into_response(self) -> Resp {
-//         let mut result = Resp::from_rejection(self);
-//         result.set_status_code(StatusCode::NOT_FOUND);
-//         result
-//     }
-// }
+impl IntoResponse for RabbitError {
+    fn into_response(self) -> Resp {
+        let mut result = Resp::from_rejection(self);
+        result.set_status_code(StatusCode::NOT_FOUND);
+        result
+    }
+}
 
 // Rabbit Pool
 #[derive(Debug, Clone)]

@@ -20,7 +20,7 @@ async fn main() -> Result<(), BoxedError> {
         .route("/hat", fill_the_hat)
         // 2. multiple extractors
         .route("/hats/{id}", fill_one_hat)
-        // TODO 3. Response
+        // 3. Response
         // TODO 4. State extractor
         // .route("/hats/{id}/rabbit", pull_rabbit)
         .with_state(Stage::new());
@@ -34,23 +34,26 @@ async fn main() -> Result<(), BoxedError> {
 // Handlers
 // --------
 
-async fn hello() -> Resp {
-    Resp::new("Hello World!")
+async fn hello() -> &'static str {
+    "Hello World!"
 }
 
-async fn get_mood(verb: Method) -> Resp {
+async fn get_mood(verb: Method) -> impl IntoResponse {
     let mood = AudienceMood::from(verb);
-    Resp::new(format!("Mood: {mood}"))
+    format!("Mood: {mood}")
 }
 
-async fn fill_the_hat(Json(payload): Json<serde_json::Value>) -> Resp {
+async fn fill_the_hat(Json(payload): Json<serde_json::Value>) -> impl IntoResponse {
     let hat = Hat::fill(payload);
-    Resp::new(format!("{hat:#?}"))
+    format!("{hat:#?}")
 }
 
-async fn fill_one_hat(Path(id): Path<usize>, Json(payload): Json<serde_json::Value>) -> Resp {
+async fn fill_one_hat(
+    Path(id): Path<usize>,
+    Json(payload): Json<serde_json::Value>,
+) -> impl IntoResponse {
     let hat = HatRack::fill(id, payload);
-    Resp::new(format!("{hat:#?}"))
+    format!("{hat:#?}")
 }
 
 // TODO 4

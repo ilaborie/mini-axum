@@ -1,5 +1,6 @@
 use std::str::FromStr;
 
+use http::StatusCode;
 use http::request::Parts;
 
 use crate::prelude::*;
@@ -59,14 +60,13 @@ pub enum PathExtractionError {
     FromStr(Box<dyn std::error::Error>),
 }
 
-// TODO 3
-// impl IntoResponse for PathExtractionError {
-//     fn into_response(self) -> Resp {
-//         let mut result = Resp::from_rejection(self);
-//         result.set_status_code(StatusCode::BAD_REQUEST);
-//         result
-//     }
-// }
+impl IntoResponse for PathExtractionError {
+    fn into_response(self) -> Resp {
+        let mut result = Resp::from_rejection(self);
+        result.set_status_code(StatusCode::BAD_REQUEST);
+        result
+    }
+}
 
 // LATER implementation for tuples (T1, ..., Tn) with a macro_rules
 // LATER URL string decoding with percent_encoding
