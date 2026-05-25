@@ -1,4 +1,5 @@
 #![allow(unused_imports, unreachable_pub, reason = "ease livecode")]
+use std::fmt::Debug;
 
 use crate::prelude::*;
 
@@ -25,7 +26,22 @@ where
     }
 }
 
-// TODO 1 impl with one parameter
+// 1 impl with one parameter
+impl<F, T, S, Fut> Handler<T, S> for F
+where
+    F: FnOnce(T) -> Fut + Clone + Send + Sync + 'static,
+    T: FromRequest,
+    Fut: Future<Output = Resp> + Send,
+    S: Send + Clone,
+{
+    async fn call(self, req: Req, _state: S) -> Resp {
+        let t = match T::from_request(req).await {
+            Ok(value) => value,
+            Err(err) => return Resp::from_rejection(err),
+        };
+        self(t).await
+    }
+}
 
 // TODO 2 impl with many parameters
 // #[allow(non_snake_case, unused_mut)]

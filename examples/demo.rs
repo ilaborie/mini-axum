@@ -14,10 +14,10 @@ pub use stage::*;
 async fn main() -> Result<(), BoxedError> {
     let router = Router::new()
         .route("/", hello) // TODO 0. Hello World, no extractor
-        // TODO 1. Method extractor
-        // .route("/mood", get_mood)
-        // TODO 1. JSON extractor
-        // .route("/hat", fill_the_hat)
+        // 1. Method extractor
+        .route("/mood", get_mood)
+        // 1. JSON extractor
+        .route("/hat", fill_the_hat)
         // TODO 2. multiple extractors
         // .route("/hats/{id}", fill_one_hat)
         // TODO 3. Response
@@ -38,13 +38,11 @@ async fn hello() -> Resp {
     Resp::new("Hello World!")
 }
 
-// TODO 1
 async fn get_mood(verb: Method) -> Resp {
     let mood = AudienceMood::from(verb);
     Resp::new(format!("Mood: {mood}"))
 }
 
-// TODO 1
 async fn fill_the_hat(Json(payload): Json<serde_json::Value>) -> Resp {
     let hat = Hat::fill(payload);
     Resp::new(format!("{hat:#?}"))
