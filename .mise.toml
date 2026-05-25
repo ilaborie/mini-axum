@@ -1,0 +1,35 @@
+[tools]
+hurl = "latest"
+
+[tasks.format]
+description = "Format the code with rustfmt"
+run = "cargo fmt"
+
+[tasks.lint]
+description = "Lint the code with clippy"
+run = "cargo clippy --all-targets"
+
+[tasks.test]
+description = "Run unit/doc tests and the hurl integration suite"
+run = [
+    "cargo test",
+    "cargo build --example demo",
+    """
+    ./target/debug/examples/demo &
+    server_pid=$!
+    trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+    for _ in $(seq 1 50); do
+      curl -sf -o /dev/null http://localhost:3000/ && break
+      sleep 0.2
+    done
+    hurl --test demo-test.hurl
+    """,
+]
+
+[tasks.check]
+description = "CI gate: verify formatting, deny lint warnings, and run all tests"
+run = [
+    "cargo fmt --check",
+    "cargo clippy --all-targets -- -D warnings",
+    "mise run test",
+]

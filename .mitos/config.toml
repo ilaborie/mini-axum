@@ -1,0 +1,17 @@
+# Live-code theme for the "Type-Driven Magic" talk, light register.
+# Source: ../axum-magic-types/tools/helix/axum-magic-types.toml
+# Mitos reads themes only from ~/.config/mitos/themes, never from the workspace:
+#   ln -sfn ../axum-magic-types/tools/helix/axum-magic-types.toml \
+#     ~/.config/mitos/themes/axum-magic-types.toml
+# Editing a file under .mitos/ unloads it until you run `:workspace-trust` again.
+theme = "axum-magic-types"
+
+[editor.rainbow-brackets]
+# On the slides, brackets and punctuation use the text ink
+# (the user config enables rainbow brackets).
+enable = false
+
+[terminal]
+# Toboggan's PTY sets TERM=xterm-256color, whose terminfo declares no RGB:
+# without this flag a 24-bit theme is rejected and falls back to the default.
+true-color = true
