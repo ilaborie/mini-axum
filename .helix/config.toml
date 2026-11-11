@@ -1,0 +1,12 @@
+# Live-code theme for the "Type-Driven Magic" talk, light register.
+# Source: ../axum-magic-types/tools/helix/axum-magic-types.toml
+# Install: `mise run helix-theme` in the deck. Editing this file breaks the
+# workspace trust: run `:workspace-trust` again afterwards.
+theme = "axum-magic-types"
+
+[editor]
+# Toboggan's PTY sets TERM=xterm-256color, whose terminfo declares no RGB:
+# without this flag Helix rejects a 24-bit theme and falls back to `default`.
+true-color = true
+# On the slides, brackets and punctuation use the text ink.
+rainbow-brackets = false
